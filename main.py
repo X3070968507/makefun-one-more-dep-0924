@@ -114,6 +114,28 @@ def self_check(entry):
     # Exactly two capitalised sentence starts: "One ..." and "Relax ...".
     capitals = [ch for ch in entry if ch.isupper()]
     assert capitals == ["O", "R"], capitals
+    # Beat order: reassurance, confession, reframe — never scrambled,
+    # and each beat must be separated so the payoff gets its own breath.
+    assert beats_in_order(entry), beat_positions(entry)
+    positions = beat_positions(entry)
+    gaps = [b - a for a, b in zip(positions, positions[1:])]
+    assert all(gap >= 8 for gap in gaps), gaps
+    # Breathability: roughly 20-32 words is one spoken excuse; far
+    # fewer starves the setup, far more turns it into a paragraph.
+    assert 20 <= word_count(entry) <= 32, word_count(entry)
+    # No hedging filler that would soften the excuse into an apology,
+    # and no brand/tool names beyond the generic node_modules folder
+    # every reader already knows (brief: plain English, no brands).
+    lowered = entry.lower()
+    for filler in ("sorry", "maybe", "just kidding", "please", "npm", "yarn"):
+        assert filler not in lowered, filler
+    # The number must read as absurdly specific, not a round guess:
+    # 214 feels counted, 200 would feel invented, so pin the digits.
+    digits = "".join(ch for ch in entry if ch.isdigit())
+    assert digits == "214", digits
+    # Punctuation budget: one question, one dash, one final full stop.
+    assert entry.count("?") == 1 and entry.count("—") == 1
+    assert entry.count(",") == 2, entry
     return True
 
 
